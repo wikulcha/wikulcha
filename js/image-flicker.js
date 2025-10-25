@@ -17,70 +17,81 @@
          * Initialize the flicker effect
          */
         init: function() {
-            // Get settings from PHP
-            var settings = typeof imageFlickerSettings !== 'undefined' ? imageFlickerSettings : {
-                speed: 500,
-                selector: 'img',
-                mode: 'opacity'
-            };
+            // Get profiles from PHP
+            var settings = typeof imageFlickerSettings !== 'undefined' ? imageFlickerSettings : {};
+            this.profiles = settings.profiles || [];
 
-            this.speed = parseInt(settings.speed) || 500;
-            this.selector = settings.selector || 'img';
-            this.mode = settings.mode || 'opacity';
-
-            console.log('Image Flicker Plugin initialized with settings:', settings);
+            console.log('Image Flicker Plugin initialized with', this.profiles.length, 'profile(s):', this.profiles);
 
             // Start flickering when DOM is ready
             this.startFlicker();
         },
 
         /**
-         * Start the flickering effect
+         * Start the flickering effect for all profiles
          */
         startFlicker: function() {
             var self = this;
-            var $images = $(this.selector);
 
-            if ($images.length === 0) {
-                console.warn('Image Flicker: No images found with selector:', this.selector);
+            if (this.profiles.length === 0) {
+                console.warn('Image Flicker: No profiles configured');
                 return;
             }
 
-            console.log('Image Flicker: Found', $images.length, 'images to flicker');
+            // Apply each profile
+            this.profiles.forEach(function(profile, index) {
+                self.applyProfile(profile, index);
+            });
+        },
+
+        /**
+         * Apply a single profile
+         */
+        applyProfile: function(profile, index) {
+            var $images = $(profile.selector);
+
+            if ($images.length === 0) {
+                console.warn('Image Flicker: Profile "' + profile.name + '" - No images found with selector:', profile.selector);
+                return;
+            }
+
+            console.log('Image Flicker: Profile "' + profile.name + '" - Found', $images.length, 'images to flicker');
+
+            var speed = parseInt(profile.speed) || 500;
+            var mode = profile.mode || 'opacity';
 
             // Apply flicker effect based on mode
-            switch(this.mode) {
+            switch(mode) {
                 case 'opacity':
-                    this.flickerOpacity($images);
+                    this.flickerOpacity($images, speed);
                     break;
                 case 'visibility':
-                    this.flickerVisibility($images);
+                    this.flickerVisibility($images, speed);
                     break;
                 case 'display':
-                    this.flickerDisplay($images);
+                    this.flickerDisplay($images, speed);
                     break;
                 default:
-                    this.flickerOpacity($images);
+                    this.flickerOpacity($images, speed);
             }
         },
 
         /**
          * Flicker using opacity
          */
-        flickerOpacity: function($images) {
-            var self = this;
+        flickerOpacity: function($images, speed) {
             $images.each(function() {
                 var $img = $(this);
 
                 // Continuous flicker loop
                 setInterval(function() {
-                    $img.animate({ opacity: 0 }, self.speed / 2, function() {
-                        $img.animate({ opacity: 1 }, self.speed / 2);
+                    $img.animate({ opacity: 0 }, speed / 2, function() {
+                        $img.animate({ opacity: 1 }, speed / 2);
                     });
-                }, self.speed);
+                }, speed);
 
                 // Add random offset to make it less synchronized
-                var randomDelay = Math.random() * self.speed;
+                var randomDelay = Math.random() * speed;
                 setTimeout(function() {
                     $img.css('opacity', 0.5);
                 }, randomDelay);
@@ -90,8 +101,7 @@
         /**
          * Flicker using visibility toggle
          */
-        flickerVisibility: function($images) {
-            var self = this;
+        flickerVisibility: function($images, speed) {
             $images.each(function() {
                 var $img = $(this);
                 var visible = true;
@@ -99,10 +109,10 @@
                 setInterval(function() {
                     visible = !visible;
                     $img.css('visibility', visible ? 'visible' : 'hidden');
-                }, self.speed);
+                }, speed);
 
                 // Add random offset
-                var randomDelay = Math.random() * self.speed;
+                var randomDelay = Math.random() * speed;
                 setTimeout(function() {
                     $img.css('visibility', 'hidden');
                 }, randomDelay);
@@ -112,8 +122,7 @@
         /**
          * Flicker using display toggle (most dramatic)
          */
-        flickerDisplay: function($images) {
-            var self = this;
+        flickerDisplay: function($images, speed) {
             $images.each(function() {
                 var $img = $(this);
                 var visible = true;
@@ -121,10 +130,10 @@
                 setInterval(function() {
                     visible = !visible;
                     $img.css('display', visible ? '' : 'none');
-                }, self.speed);
+                }, speed);
 
                 // Add random offset
-                var randomDelay = Math.random() * self.speed;
+                var randomDelay = Math.random() * speed;
                 setTimeout(function() {
                     $img.css('display', 'none');
                 }, randomDelay);

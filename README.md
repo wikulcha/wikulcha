@@ -4,13 +4,16 @@ A WordPress plugin that creates a flickering effect on images. Useful for testin
 
 ## Features
 
+- **Multiple Flicker Profiles**: Create unlimited profiles with different settings
+- **Profile Management**: Enable/disable individual profiles independently
 - **Multiple Flicker Modes**: Opacity, visibility, and display toggling
-- **Configurable Speed**: Adjust flicker speed in milliseconds
+- **Configurable Speed**: Adjust flicker speed in milliseconds per profile
 - **Custom Selectors**: Target specific images using CSS selectors
 - **Admin Interface**: Easy-to-use settings page in WordPress admin
 - **Shortcode Support**: Quickly add test images with `[flicker_image]`
 - **CSS Animations**: Additional CSS-based flicker effects
 - **jQuery Integration**: Smooth animations using jQuery
+- **Backward Compatible**: Existing settings automatically migrate to profile system
 
 ## Installation
 
@@ -34,11 +37,35 @@ A WordPress plugin that creates a flickering effect on images. Useful for testin
 ### Admin Settings
 
 1. Go to **Settings > Image Flicker** in WordPress admin
-2. Configure the following options:
-   - **Enable Flicker Effect**: Toggle the effect on/off
-   - **Flicker Speed**: Set speed in milliseconds (e.g., 500 = half second)
-   - **Image Selector**: CSS selector for target images (default: `img`)
-   - **Flicker Mode**: Choose from opacity, visibility, or display
+2. **Multiple Profile System**: Create and manage multiple flicker profiles
+   - Each profile can target different images with different settings
+   - Enable/disable profiles individually
+   - Example: Create one profile for header logos (fast flicker) and another for post images (slow fade)
+
+#### Creating a Profile
+
+Each profile includes:
+- **Profile Name**: Descriptive name for organization
+- **Enable/Disable**: Toggle individual profiles on/off
+- **Flicker Speed**: Set speed in milliseconds (e.g., 500 = half second)
+- **Image Selector**: CSS selector for target images (default: `img`)
+- **Flicker Mode**: Choose from opacity, visibility, or display
+
+#### Profile Examples
+
+**Header Logo Profile:**
+- Name: "Header Logo Fast Flicker"
+- Enabled: Yes
+- Speed: 300ms
+- Selector: `#site-logo img`
+- Mode: Opacity
+
+**Post Images Profile:**
+- Name: "Post Images Slow Fade"
+- Enabled: Yes
+- Speed: 2000ms
+- Selector: `.post-content img`
+- Mode: Visibility
 
 ### Flicker Modes
 

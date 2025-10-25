@@ -51,8 +51,14 @@ class Image_Flicker_Plugin {
      * Enqueue scripts and styles
      */
     public function enqueue_scripts() {
-        // Only load on frontend if enabled
-        if (get_option('image_flicker_enabled', '0') === '1') {
+        // Get profiles
+        $profiles = $this->get_profiles();
+        $enabled_profiles = array_filter($profiles, function($profile) {
+            return !empty($profile['enabled']);
+        });
+
+        // Only load if there are enabled profiles
+        if (!empty($enabled_profiles)) {
             wp_enqueue_script(
                 'image-flicker-js',
                 plugins_url('js/image-flicker.js', __FILE__),
@@ -68,13 +74,40 @@ class Image_Flicker_Plugin {
                 self::VERSION
             );
 
-            // Pass settings to JavaScript
+            // Pass profiles to JavaScript
             wp_localize_script('image-flicker-js', 'imageFlickerSettings', array(
-                'speed' => get_option('image_flicker_speed', '500'),
-                'selector' => get_option('image_flicker_selector', 'img'),
-                'mode' => get_option('image_flicker_mode', 'opacity')
+                'profiles' => array_values($enabled_profiles)
             ));
         }
+    }
+
+    /**
+     * Get flicker profiles
+     */
+    private function get_profiles() {
+        $profiles = get_option('image_flicker_profiles', array());
+
+        // If empty, create default profile from old settings (backward compatibility)
+        if (empty($profiles)) {
+            $profiles = array(
+                array(
+                    'name' => 'Default Profile',
+                    'enabled' => get_option('image_flicker_enabled', '0') === '1',
+                    'speed' => get_option('image_flicker_speed', '500'),
+                    'selector' => get_option('image_flicker_selector', 'img'),
+                    'mode' => get_option('image_flicker_mode', 'opacity')
+                )
+            );
+        }
+
+        return $profiles;
+    }
+
+    /**
+     * Save profiles
+     */
+    private function save_profiles($profiles) {
+        update_option('image_flicker_profiles', $profiles);
     }
 
     /**
@@ -94,6 +127,9 @@ class Image_Flicker_Plugin {
      * Register settings
      */
     public function register_settings() {
+        register_setting('image_flicker_settings', 'image_flicker_profiles');
+
+        // Keep old settings for backward compatibility
         register_setting('image_flicker_settings', 'image_flicker_enabled');
         register_setting('image_flicker_settings', 'image_flicker_speed');
         register_setting('image_flicker_settings', 'image_flicker_selector');
